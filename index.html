@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FSG - App do Aluno</title>
+
+  <!-- PWA & iPhone Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FSG" />
+  <meta name="theme-color" content="#0A3566" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- iOS Home Screen Icon, Favicon & Web App Manifest (populated synchronously below) -->
+  <link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon" rel="icon" type="image/png" href="" />
+
+  <script>
+    /**
+     * Exact hand-drawn, calligraphic interlocking 5-pointed pentagram star of FSG Centro Universitário
+     * (viewBox 0 0 100 100). Reused identically for PWA icons, Splash Intro, Meu Curso & Carteirinha.
+     * Vertices: Top peak (53,8), Right arm (96,30), Right leg (72,88), Bottom-left (13,83), Left arm (15,40).
+     */
+    const FSG_STAR_PATHS = [
+      // 1. Bottom-left (13,83) -> Top peak (53,8): crisp tapered calligraphic upstroke
+      'M 13.0 82.8 C 11.8 81.2 12.2 79.2 13.5 76.8 C 25.0 55.2 37.5 31.2 49.4 9.6 C 50.8 7.0 54.0 6.8 55.0 9.4 C 55.6 11.0 54.8 12.6 53.6 14.8 C 41.8 36.2 29.5 59.6 18.2 81.2 C 16.8 83.8 14.2 84.4 13.0 82.8 Z',
+      // 2. Top peak (53,8) -> Bottom-right leg (72,88): thick bold calligraphic downstroke with rounded foot
+      'M 50.4 9.8 C 51.2 7.0 55.4 7.0 56.6 10.2 C 62.6 33.8 69.2 59.6 75.2 83.8 C 76.4 88.6 71.2 91.6 67.6 88.2 C 66.4 87.0 65.8 85.2 65.2 82.8 C 59.6 59.8 54.0 36.2 49.6 13.2 C 49.4 11.8 49.8 10.6 50.4 9.8 Z',
+      // 3. Bottom-right leg (72,88) -> Left arm (15,40): organic diagonal cross-stroke
+      'M 72.2 88.4 C 70.2 89.8 67.6 89.4 65.4 87.4 C 48.8 72.8 31.2 57.4 15.0 43.2 C 12.6 41.2 13.0 37.8 15.8 37.4 C 17.4 37.2 18.8 37.8 20.4 39.2 C 37.2 53.6 55.0 69.0 72.6 83.6 C 74.6 85.2 74.4 87.0 72.2 88.4 Z',
+      // 4. Left arm (15,40) -> Elongated sweeping right arm (96,30): arched brush stroke with bold right sweep
+      'M 14.6 42.4 C 12.4 41.8 12.6 38.0 15.4 37.2 C 40.6 31.2 67.4 27.6 93.4 26.8 C 97.4 26.6 98.4 31.8 94.8 33.4 C 69.2 37.4 42.8 40.2 17.6 42.8 C 16.4 43.0 15.4 42.8 14.6 42.4 Z',
+      // 5. Elongated right arm (96,30) -> Bottom-left tip (13,83): sweeping tapered diagonal stroke
+      'M 95.2 32.8 C 97.6 31.2 96.4 27.0 93.2 27.8 C 66.2 43.8 39.4 61.2 13.8 78.8 C 11.4 80.4 12.6 84.4 15.6 83.8 C 17.2 83.4 18.8 82.4 21.0 81.0 C 46.2 64.4 71.2 48.2 95.2 32.8 Z'
+    ];
+
+    /**
+     * Synchronously generates crisp 180x180 and 512x512 PNGs of the official FSG
+     * calligraphic 5-pointed star on a clean white rounded-corner background,
+     * and injects them into apple-touch-icon, favicon, and a dynamic Web App Manifest.
+     */
+    (function initFSGPWAIcons() {
+      function renderFSGLogoPNG(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Clean white background with subtle rounded corners
+        const radius = size * 0.22;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Navy-to-royal blue gradient matching the official FSG calligraphic star
+        const grad = ctx.createLinearGradient(size * 0.12, size * 0.12, size * 0.88, size * 0.88);
+        grad.addColorStop(0, '#124985');
+        grad.addColorStop(1, '#2973BD');
+        ctx.fillStyle = grad;
+
+        // Scale and center the 100x100 star paths inside the icon
+        const padding = size * 0.13;
+        const scale = (size - padding * 2) / 100;
+        ctx.save();
+        ctx.translate(padding, padding);
+        ctx.scale(scale, scale);
+
+        FSG_STAR_PATHS.forEach((d) => {
+          const p = new Path2D(d);
+          ctx.fill(p);
+        });
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      try {
+        const icon180 = renderFSGLogoPNG(180);
+        const icon512 = renderFSGLogoPNG(512);
+
+        const appleLink = document.getElementById('apple-icon');
+        const favLink = document.getElementById('favicon');
+        if (appleLink) appleLink.href = icon180;
+        if (favLink) favLink.href = icon180;
+
+        // Dynamically inject Web App Manifest Blob for standalone PWA support
+        const manifest = {
+          name: 'FSG',
+          short_name: 'FSG',
+          display: 'standalone',
+          background_color: '#ffffff',
+          theme_color: '#ffffff',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        // Ignore if canvas is unavailable
+      }
+    })();
+  </script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            fsg: {
+              navy: '#0E3C6E',
+              sky: '#1EA1E5',
+              banner: '#BFE9FC',
+              cardBlue: '#DCF0FD',
+              bg: '#F6F8FA',
+              text: '#1E293B',
+              muted: '#64748B',
+              link: '#5B9BD5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Mobile App Container */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: #F6F8FA;
+      overflow: hidden;
+      box-shadow: 0 0 32px rgba(15, 23, 42, 0.12);
+    }
+
+    @media (max-width: 430px) {
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Safe Area Utilities */
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .pb-safe {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #F6F8FA;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Hide scrollbars cleanly */
+    .tab-panel::-webkit-scrollbar,
+    .overlay-screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Carteirinha Virtual Full-Screen Slide-In Overlay */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background-color: #F6F8FA;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.25, 0.8, 0.25, 1);
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .overlay-screen.open {
+      transform: translateX(0);
+    }
+
+    /* Skeleton Shimmer Animation */
+    .skeleton {
+      background: linear-gradient(90deg, #e5e9ef 25%, #f1f5f9 50%, #e5e9ef 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Press feedback */
+    .pressable {
+      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+    }
+    .pressable:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background-color: #FFFFFF;
+      border-top: 1px solid #EEF2F6;
+      padding-top: 8px;
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+      transition: transform 0.3s ease;
+    }
+
+    .nav-pill {
+      width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn.active .nav-pill {
+      background-color: #BFE9FC;
+      color: #0E3C6E;
+    }
+
+    .nav-btn.active .nav-label {
+      color: #1E293B;
+      font-weight: 600;
+    }
+
+    .nav-btn:not(.active) .nav-pill {
+      background-color: transparent;
+      color: #64748B;
+    }
+
+    .nav-btn:not(.active) .nav-label {
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    /* App Launch Intro / Splash Screen */
+    .splash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.42s cubic-bezier(0.25, 0.8, 0.25, 1), visibility 0.42s ease;
+    }
+
+    .splash-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes splashStarIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.76);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes splashTextIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes splashBarLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .splash-star-anim {
+      animation: splashStarIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-text-anim {
+      opacity: 0;
+      animation: splashTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+    }
+
+    .splash-bar-fill {
+      animation: splashBarLoad 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes cardSpinner {
+      to { transform: rotate(360deg); }
+    }
+
+    .mini-spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid #E2E8F0;
+      border-top-color: #1D548D;
+      animation: cardSpinner 0.75s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable Official FSG Calligraphic Star SVG Symbol -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <linearGradient id="fsgStarGrad" x1="12%" y1="12%" x2="88%" y2="88%">
+        <stop offset="0%" stop-color="#124985" />
+        <stop offset="100%" stop-color="#2973BD" />
+      </linearGradient>
+      <symbol id="fsg-star" viewBox="0 0 100 100">
+        <path d="M 13.0 82.8 C 11.8 81.2 12.2 79.2 13.5 76.8 C 25.0 55.2 37.5 31.2 49.4 9.6 C 50.8 7.0 54.0 6.8 55.0 9.4 C 55.6 11.0 54.8 12.6 53.6 14.8 C 41.8 36.2 29.5 59.6 18.2 81.2 C 16.8 83.8 14.2 84.4 13.0 82.8 Z" />
+        <path d="M 50.4 9.8 C 51.2 7.0 55.4 7.0 56.6 10.2 C 62.6 33.8 69.2 59.6 75.2 83.8 C 76.4 88.6 71.2 91.6 67.6 88.2 C 66.4 87.0 65.8 85.2 65.2 82.8 C 59.6 59.8 54.0 36.2 49.6 13.2 C 49.4 11.8 49.8 10.6 50.4 9.8 Z" />
+        <path d="M 72.2 88.4 C 70.2 89.8 67.6 89.4 65.4 87.4 C 48.8 72.8 31.2 57.4 15.0 43.2 C 12.6 41.2 13.0 37.8 15.8 37.4 C 17.4 37.2 18.8 37.8 20.4 39.2 C 37.2 53.6 55.0 69.0 72.6 83.6 C 74.6 85.2 74.4 87.0 72.2 88.4 Z" />
+        <path d="M 14.6 42.4 C 12.4 41.8 12.6 38.0 15.4 37.2 C 40.6 31.2 67.4 27.6 93.4 26.8 C 97.4 26.6 98.4 31.8 94.8 33.4 C 69.2 37.4 42.8 40.2 17.6 42.8 C 16.4 43.0 15.4 42.8 14.6 42.4 Z" />
+        <path d="M 95.2 32.8 C 97.6 31.2 96.4 27.0 93.2 27.8 C 66.2 43.8 39.4 61.2 13.8 78.8 C 11.4 80.4 12.6 84.4 15.6 83.8 C 17.2 83.4 18.8 82.4 21.0 81.0 C 46.2 64.4 71.2 48.2 95.2 32.8 Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- =====================================================
+         APP LAUNCH INTRO / SPLASH SCREEN (~1.4s)
+         ===================================================== -->
+    <div id="splashIntro" class="splash-overlay" aria-label="Carregando aplicativo FSG">
+      <div class="flex flex-col items-center justify-center px-6">
+        <div class="splash-star-anim">
+          <svg class="w-[92px] h-[92px]" fill="url(#fsgStarGrad)" aria-hidden="true">
+            <use href="#fsg-star" />
+          </svg>
+        </div>
+        <div class="splash-text-anim text-center mt-3">
+          <p class="text-[30px] font-bold text-[#0B3B75] tracking-tight leading-none">FSG</p>
+          <p class="text-[13.5px] font-medium text-[#0B3B75]/90 mt-1 tracking-[0.2px]">
+            Centro Universitário
+          </p>
+        </div>
+      </div>
+
+      <!-- Minimalist bottom loading bar -->
+      <div class="absolute bottom-14 pb-safe w-[124px] h-[3.5px] rounded-full bg-[#E6EFF8] overflow-hidden">
+        <div class="splash-bar-fill h-full rounded-full bg-[#0B3B75]"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         SCREEN 1: INÍCIO TAB
+         ===================================================== -->
+    <section id="tab-inicio" class="tab-panel active">
+      <div class="pt-safe px-4">
+        <!-- Top Bar -->
+        <header class="flex items-center justify-between pt-4 pb-3">
+          <button
+            type="button"
+            onclick="switchTab('perfil')"
+            aria-label="Ir para o perfil"
+            class="pressable w-[42px] h-[42px] rounded-full bg-[#C5ECFD] flex items-center justify-center text-[#0E3C6E] font-bold text-[18px] cursor-pointer"
+          >
+            M
+          </button>
+
+          <button
+            type="button"
+            onclick="showToast('Configurações do aplicativo')"
+            aria-label="Configurações"
+            class="pressable w-[40px] h-[40px] rounded-full bg-[#EEF2F6] flex items-center justify-center text-[#475569] cursor-pointer"
+          >
+            <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </header>
+
+        <!-- Greeting -->
+        <h1 class="text-[22px] font-bold text-[#1E293B] mt-2 mb-4 tracking-[-0.01em]">
+          Olá, Mariana :)
+        </h1>
+
+        <!-- Course Hero Card -->
+        <div
+          onclick="switchTab('curso')"
+          class="pressable relative overflow-hidden rounded-[16px] bg-[#0E3C6E] p-5 mb-3.5 cursor-pointer shadow-sm"
+        >
+          <!-- Subtle geometric wave/circle overlay -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 120" preserveAspectRatio="none">
+            <circle cx="310" cy="20" r="85" fill="#FFFFFF" fill-opacity="0.06" />
+            <path d="M180 120 C230 60 280 50 360 80 L360 120 Z" fill="#1EA1E5" fill-opacity="0.14" />
+          </svg>
+          <div class="relative z-10">
+            <h2 class="text-[17px] font-bold text-white leading-tight">Biomedicina</h2>
+            <p class="text-[12px] text-white/85 mt-1 font-normal">RGM 51738294</p>
+            <div class="mt-3">
+              <span class="inline-block bg-[#22A7E0] text-white text-[11px] font-bold uppercase tracking-[0.5px] rounded-[6px] px-[10px] py-[4px]">
+                CURSANDO
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Card 1: Blackboard -->
+        <button
+          type="button"
+          onclick="showToast('Abrindo Blackboard — Aulas e conteúdos...')"
+          class="pressable w-full text-left relative overflow-hidden rounded-[16px] bg-[#0E3C6E] px-5 py-4 mb-3 flex items-center justify-between cursor-pointer shadow-sm"
+        >
+          <svg class="absolute right-0 top-0 h-full w-32 pointer-events-none" viewBox="0 0 120 80" preserveAspectRatio="none">
+            <path d="M40 0 C15 25 15 55 40 80 L120 80 L120 0 Z" fill="#FFFFFF" fill-opacity="0.06" />
+          </svg>
+          <div class="relative z-10">
+            <p class="text-[12px] text-white/80 font-normal">Acessar Blackboard</p>
+            <p class="text-[17px] font-bold text-white mt-0.5">Aulas e conteúdos</p>
+          </div>
+          <span class="relative z-10 text-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Action Card 2: Lista de disciplinas -->
+        <button
+          type="button"
+          onclick="showToast('Abrindo Lista de disciplinas...')"
+          class="pressable w-full text-left relative overflow-hidden rounded-[16px] bg-[#1EA1E5] px-5 py-5 mb-6 flex items-center justify-between cursor-pointer shadow-sm"
+        >
+          <svg class="absolute right-0 top-0 h-full w-36 pointer-events-none" viewBox="0 0 140 80" preserveAspectRatio="none">
+            <path d="M45 0 C15 28 15 52 45 80 L140 80 L140 0 Z" fill="#0E7BC0" fill-opacity="0.35" />
+          </svg>
+          <div class="relative z-10">
+            <p class="text-[17px] font-bold text-white">Lista de disciplinas</p>
+          </div>
+          <span class="relative z-10 text-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Section: CENTRAL DE AJUDA -->
+        <h3 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-3">
+          CENTRAL DE AJUDA
+        </h3>
+
+        <!-- Interactive Search Bar -->
+        <div class="relative mb-4">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none">
+            <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            id="helpSearchInput"
+            type="text"
+            placeholder="Procurar no app"
+            oninput="filterHelpGrid(this.value)"
+            class="w-full bg-white rounded-[12px] pl-11 pr-4 py-3 text-[14.5px] text-[#1E293B] placeholder-[#94A3B8] border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.03)] focus:outline-none focus:border-[#1EA1E5]"
+          />
+        </div>
+
+        <!-- 2-Column Grid of 10 Help Items -->
+        <div id="helpGrid" class="grid grid-cols-2 gap-3 mb-4">
+          <!-- 1. Disciplinas e atividades -->
+          <button type="button" data-label="disciplinas e atividades" onclick="showToast('Disciplinas e atividades')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
+                <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Disciplinas e atividades</span>
+          </button>
+
+          <!-- 2. Emissão de documentos -->
+          <button type="button" data-label="emissao emissão de documentos" onclick="showToast('Emissão de documentos')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="9" y1="13" x2="15" y2="13" />
+                <line x1="9" y1="17" x2="13" y2="17" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Emissão de documentos</span>
+          </button>
+
+          <!-- 3. Estágio -->
+          <button type="button" data-label="estagio estágio" onclick="showToast('Central de Estágio')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                <path d="M2 12h20" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Estágio</span>
+          </button>
+
+          <!-- 4. Financeiro (switches to Financeiro tab) -->
+          <button type="button" data-label="financeiro" onclick="switchTab('financeiro')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="22" />
+                <path d="M17 6.5c0-2-2.2-3.5-5-3.5S7 4.5 7 6.5c0 2.2 2 3 5 3.6 3 .6 5 1.5 5 3.8 0 2.1-2.2 3.6-5 3.6s-5-1.5-5-3.5" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Financeiro</span>
+          </button>
+
+          <!-- 5. Formatura e diploma -->
+          <button type="button" data-label="formatura e diploma" onclick="showToast('Formatura e diploma')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 10 10-5 10 5-10 5-10-5Z" />
+                <path d="M6 12v5c3 2.5 9 2.5 12 0v-5" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Formatura e diploma</span>
+          </button>
+
+          <!-- 6. Meus acessos -->
+          <button type="button" data-label="meus acessos" onclick="showToast('Meus acessos')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M3 19c0-3 2.5-5 6-5" />
+                <circle cx="17" cy="14" r="2.2" />
+                <path d="M19 16l2.5 2.5" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Meus acessos</span>
+          </button>
+
+          <!-- 7. Minha matrícula -->
+          <button type="button" data-label="minha matricula matrícula" onclick="showToast('Minha matrícula')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="5" />
+                <path d="M8.5 12.5 7 21l5-2.5L17 21l-1.5-8.5" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Minha matrícula</span>
+          </button>
+
+          <!-- 8. Outros serviços -->
+          <button type="button" data-label="outros servicos serviços" onclick="showToast('Outros serviços')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2.2-2.5 4" />
+                <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Outros serviços</span>
+          </button>
+
+          <!-- 9. Rematrícula -->
+          <button type="button" data-label="rematricula rematrícula" onclick="showToast('Rematrícula')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Rematrícula</span>
+          </button>
+
+          <!-- 10. Transporte -->
+          <button type="button" data-label="transporte" onclick="showToast('Transporte universitário')" class="help-card pressable bg-white rounded-[14px] p-3.5 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex items-center gap-3 text-left cursor-pointer">
+            <span class="text-[#1EA1E5] shrink-0">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="14" rx="2" />
+                <path d="M4 11h16" />
+                <path d="M8 17v3" />
+                <path d="M16 17v3" />
+                <circle cx="8" cy="14" r="1" fill="currentColor" />
+                <circle cx="16" cy="14" r="1" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="text-[13px] font-medium text-[#1E293B] leading-tight">Transporte</span>
+          </button>
+        </div>
+
+        <!-- Empty Search State -->
+        <p id="helpEmptyState" class="hidden text-center text-[13px] text-[#64748B] py-4">
+          Nenhum serviço encontrado.
+        </p>
+
+        <!-- Right-Aligned Link -->
+        <div class="flex justify-end mb-5">
+          <button
+            type="button"
+            onclick="showToast('Acessando Central de Ajuda...')"
+            class="pressable inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1EA1E5] cursor-pointer"
+          >
+            <span>Acessar Central de Ajuda</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- Bottom Banner 1: Área do Aluno -->
+        <button
+          type="button"
+          onclick="showToast('Abrindo Área do Aluno...')"
+          class="pressable w-full text-left relative overflow-hidden rounded-[16px] bg-[#1EA1E5] px-5 py-5 mb-3.5 flex items-center justify-between cursor-pointer shadow-sm"
+        >
+          <svg class="absolute right-0 top-0 h-full w-40 pointer-events-none" viewBox="0 0 150 90" preserveAspectRatio="none">
+            <circle cx="130" cy="45" r="70" fill="#0E3C6E" fill-opacity="0.16" />
+          </svg>
+          <div class="relative z-10">
+            <p class="text-[12.5px] text-white/90 font-normal">Acessar</p>
+            <p class="text-[20px] font-bold text-white leading-tight mt-0.5">Área do Aluno</p>
+          </div>
+          <span class="relative z-10 text-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Bottom Banner 2: Convide um amigo! -->
+        <button
+          type="button"
+          onclick="showToast('Link de indicação copiado!')"
+          class="pressable w-full text-left relative overflow-hidden rounded-[16px] bg-[#1EA1E5] px-5 py-5 mb-6 flex items-center justify-between cursor-pointer shadow-sm"
+        >
+          <div class="relative z-10 pr-4">
+            <p class="text-[17px] font-bold text-white leading-snug">Convide um amigo!</p>
+            <p class="text-[13px] text-white/90 mt-1 leading-snug">
+              Traga alguém para fazer parte desta jornada
+            </p>
+          </div>
+          <!-- Subtle badge/check illustration -->
+          <div class="relative z-10 shrink-0 w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-white">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: MEU CURSO TAB
+         ===================================================== -->
+    <section id="tab-curso" class="tab-panel">
+      <div class="pt-safe px-4">
+        <!-- Header -->
+        <header class="flex items-center gap-3 pt-4 pb-5">
+          <div class="w-[40px] h-[40px] rounded-full bg-[#0B3B75] flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-[25px] h-[25px]" fill="#FFFFFF" aria-hidden="true">
+              <use href="#fsg-star" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-[16px] font-bold text-[#1E293B] leading-tight">Biomedicina</h1>
+            <p class="text-[12px] text-[#64748B] mt-0.5">RGM 51738294</p>
+          </div>
+        </header>
+
+        <!-- Staggered Bento Grid Skeleton (shown briefly before Bento Grid reveals) -->
+        <div id="cursoBentoSkeleton" class="hidden grid grid-cols-2 gap-3 mb-3">
+          <div class="skeleton rounded-[16px] h-[220px]"></div>
+          <div class="space-y-3">
+            <div class="skeleton rounded-[16px] h-[104px]"></div>
+            <div class="skeleton rounded-[16px] h-[104px]"></div>
+          </div>
+        </div>
+
+        <!-- Bento Grid (Actual) -->
+        <div id="cursoBentoActual" class="grid grid-cols-2 gap-3 mb-3">
+          <!-- Left Tall Card: Disciplinas (spans 2 rows) -->
+          <button
+            type="button"
+            onclick="showToast('Abrindo Disciplinas...')"
+            class="pressable row-span-2 relative overflow-hidden rounded-[16px] bg-[#BCE7FD] p-4 flex flex-col justify-between text-left min-h-[220px] cursor-pointer"
+          >
+            <!-- Subtle diagonal wave -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 220" preserveAspectRatio="none">
+              <path d="M0 130 C60 110 110 155 180 120 L180 220 L0 220 Z" fill="#A5DDFB" fill-opacity="0.55" />
+            </svg>
+            <!-- Top-right open book icon -->
+            <div class="relative z-10 flex justify-end text-[#6CC5F5]">
+              <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
+                <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />
+              </svg>
+            </div>
+            <!-- Middle-left Title -->
+            <div class="relative z-10 my-auto">
+              <span class="text-[18px] font-bold text-[#0E3C6E]">Disciplinas</span>
+            </div>
+            <!-- Bottom-right acessar > -->
+            <div class="relative z-10 flex justify-end">
+              <span class="text-[13px] font-medium text-[#0E3C6E] inline-flex items-center gap-1">
+                acessar
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Right Top Card: Notas -->
+          <button
+            type="button"
+            onclick="showToast('Consultando Notas...')"
+            class="pressable relative overflow-hidden rounded-[16px] bg-[#0E3C6E] p-4 flex flex-col items-center justify-center min-h-[104px] cursor-pointer"
+          >
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 104" preserveAspectRatio="none">
+              <path d="M80 0 L180 0 L180 104 L130 104 Z" fill="#FFFFFF" fill-opacity="0.05" />
+            </svg>
+            <span class="relative z-10 text-white/90 mb-1.5">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="5" />
+                <path d="M8.5 12.5 7 21l5-2.5L17 21l-1.5-8.5" />
+              </svg>
+            </span>
+            <span class="relative z-10 text-[15px] font-semibold text-white">Notas</span>
+          </button>
+
+          <!-- Right Bottom Card: Faltas -->
+          <button
+            type="button"
+            onclick="showToast('Você possui 0 faltas registradas.')"
+            class="pressable rounded-[16px] bg-[#EEF3F7] p-4 flex flex-col items-center justify-center min-h-[104px] cursor-pointer"
+          >
+            <span class="text-[24px] font-bold text-[#1E293B] leading-none">0</span>
+            <span class="text-[14px] text-[#64748B] mt-1.5">Faltas</span>
+          </button>
+        </div>
+
+        <!-- Staggered Lower Skeleton (Atividades + Temas) -->
+        <div id="cursoLowerSkeleton" class="hidden space-y-3 mb-6">
+          <div class="skeleton rounded-[16px] h-[150px]"></div>
+          <div class="skeleton rounded-[14px] h-[54px]"></div>
+        </div>
+
+        <!-- Lower Actual Content (Atividades + Temas) -->
+        <div id="cursoLowerActual">
+          <!-- Full-width Dark Navy Card: Atividades complementares -->
+          <div
+            onclick="showToast('Atividades complementares: 0h de 120h concluídas.')"
+            class="pressable rounded-[16px] bg-[#0E3C6E] p-5 mb-3 cursor-pointer"
+          >
+            <h2 class="text-[14px] font-medium text-white text-center mb-3">
+              Atividades complementares
+            </h2>
+            <div class="relative flex flex-col items-center justify-center">
+              <svg class="w-[180px] h-[95px]" viewBox="0 0 180 95">
+                <!-- Semi-circle track -->
+                <path
+                  d="M 20 85 A 70 70 0 0 1 160 85"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-opacity="0.16"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="absolute bottom-1 flex flex-col items-center">
+                <span class="text-[24px] font-bold text-white leading-none">0%</span>
+                <span class="text-[12px] text-white/70 mt-1.5">0h de 120h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- White Horizontal Card: Temas transversais -->
+          <div
+            onclick="showToast('Temas transversais: A cumprir')"
+            class="pressable bg-white rounded-[14px] px-4 py-4 mb-6 flex items-center justify-between border border-slate-100 shadow-[0_1px_3px_rgba(15,23,42,0.03)] cursor-pointer"
+          >
+            <span class="text-[14px] font-medium text-[#1E293B]">Temas transversais</span>
+            <span class="bg-[#FEF3C7] text-[#854D0E] text-[11px] font-bold uppercase tracking-[0.4px] px-2.5 py-1 rounded-[6px]">
+              A CUMPRIR
+            </span>
+          </div>
+        </div>
+
+        <!-- Section Title: MEU CURSO -->
+        <h3 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-3">
+          MEU CURSO
+        </h3>
+
+        <!-- 2-Column Grid of 5 White Rounded Cards -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <button type="button" onclick="showToast('Abrindo Histórico escolar...')" class="pressable bg-white rounded-[14px] p-4 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex flex-col items-start gap-3 text-left cursor-pointer">
+              <span class="text-[#38BDF8]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </span>
+              <span class="text-[13.5px] font-medium text-[#1E293B] leading-snug">Histórico escolar</span>
+            </button>
+
+            <button type="button" onclick="showToast('Abrindo Emissão de documentos...')" class="pressable bg-white rounded-[14px] p-4 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex flex-col items-start gap-3 text-left cursor-pointer">
+              <span class="text-[#38BDF8]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="12" x2="12" y2="17" />
+                  <polyline points="9.5 14.5 12 17 14.5 14.5" />
+                </svg>
+              </span>
+              <span class="text-[13.5px] font-medium text-[#1E293B] leading-snug">Emissão de documentos</span>
+            </button>
+
+            <button type="button" onclick="showToast('Abrindo Meus documentos...')" class="pressable bg-white rounded-[14px] p-4 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex flex-col items-start gap-3 text-left cursor-pointer">
+              <span class="text-[#38BDF8]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                </svg>
+              </span>
+              <span class="text-[13.5px] font-medium text-[#1E293B] leading-snug">Meus documentos</span>
+            </button>
+
+            <button type="button" onclick="showToast('Abrindo Falar com tutoria...')" class="pressable bg-white rounded-[14px] p-4 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex flex-col items-start gap-3 text-left cursor-pointer">
+              <span class="text-[#38BDF8]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+              <span class="text-[13.5px] font-medium text-[#1E293B] leading-snug">Falar com tutoria</span>
+            </button>
+
+            <button type="button" onclick="showToast('CPA - Certificados e resultados')" class="pressable bg-white rounded-[14px] p-4 border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] flex flex-col items-start gap-3 text-left cursor-pointer">
+              <span class="text-[#38BDF8]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M7 9h10" />
+                  <path d="M7 13h6" />
+                </svg>
+              </span>
+              <span class="text-[13.5px] font-medium text-[#1E293B] leading-snug">CPA - Certificados e resultados</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 3: FINANCEIRO TAB
+         ===================================================== -->
+    <section id="tab-financeiro" class="tab-panel">
+      <!-- Centered Header Bar -->
+      <header class="pt-safe bg-white border-b border-slate-100">
+        <div class="h-[56px] flex items-center justify-center">
+          <h1 class="text-[13px] font-medium uppercase tracking-[1px] text-[#475569]">
+            FINANCEIRO
+          </h1>
+        </div>
+      </header>
+
+      <div class="px-4 pt-6">
+        <!-- Section: PRÓXIMOS PAGAMENTOS -->
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-3">
+          PRÓXIMOS PAGAMENTOS
+        </h2>
+
+        <!-- Empty State Card -->
+        <div class="bg-[#ECEFF4] rounded-[14px] p-5 flex items-center gap-4 mb-7">
+          <div class="text-[#475569] shrink-0">
+            <svg class="w-[36px] h-[36px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2" />
+              <circle cx="9" cy="10" r="0.8" fill="currentColor" />
+              <circle cx="15" cy="10" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[15px] font-bold text-[#334155]">Sem resultados</p>
+            <p class="text-[13px] text-[#64748B] mt-0.5">
+              Não há títulos disponíveis para você
+            </p>
+          </div>
+        </div>
+
+        <!-- Section: OUTRAS OPÇÕES -->
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-3">
+          OUTRAS OPÇÕES
+        </h2>
+
+        <!-- Full-width white list row -->
+        <button
+          type="button"
+          onclick="showToast('Abrindo Demonstrativo financeiro...')"
+          class="pressable -mx-4 w-[calc(100%+2rem)] bg-white px-5 py-4 border-y border-slate-100 flex items-center justify-between text-left cursor-pointer"
+        >
+          <span class="text-[15px] font-normal text-[#1E293B]">Demonstrativo financeiro</span>
+          <svg class="w-5 h-5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 4: PERFIL TAB
+         ===================================================== -->
+    <section id="tab-perfil" class="tab-panel">
+      <!-- Top Sky-Blue Banner with Speech Bubbles -->
+      <div class="relative w-full bg-[#BFE9FC] pt-safe">
+        <div class="relative w-full h-[125px] flex items-center justify-center overflow-hidden">
+          <svg class="w-[260px] h-[100px] pointer-events-none" viewBox="0 0 260 100" fill="none">
+            <!-- Left small decorative blue dashes -->
+            <line x1="18" y1="22" x2="27" y2="28" stroke="#36a9e1" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="14" y1="45" x2="23" y2="45" stroke="#36a9e1" stroke-width="2.4" stroke-linecap="round" />
+
+            <!-- White Speech Bubble (left) -->
+            <g transform="translate(32, 16) rotate(-14 34 26)">
+              <path
+                d="M12 10H54C61.732 10 68 16.268 68 24V38C68 45.732 61.732 52 54 52H26L14 60L17 48C10.5 45.5 6 39.5 6 32V24C6 16.268 12.268 10 20 10Z"
+                fill="#FFFFFF"
+                stroke="#1E293B"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <circle cx="25" cy="31" r="2.1" fill="#1E293B" />
+              <circle cx="37" cy="31" r="2.1" fill="#1E293B" />
+              <circle cx="49" cy="31" r="2.1" fill="#1E293B" />
+            </g>
+
+            <!-- Top center decorative ticks -->
+            <line x1="115" y1="15" x2="117" y2="23" stroke="#36a9e1" stroke-width="2" stroke-linecap="round" />
+            <line x1="138" y1="11" x2="138" y2="19" stroke="#36a9e1" stroke-width="2" stroke-linecap="round" />
+            <line x1="160" y1="15" x2="158" y2="23" stroke="#36a9e1" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Medium Blue Speech Bubble (right) -->
+            <g transform="translate(178, 12) rotate(14 32 24)">
+              <path
+                d="M12 8H48C55.732 8 62 14.268 62 22V32C62 39.732 55.732 46 48 46H22L12 52L14 43C8.5 40.5 4 35.5 4 29V22C4 14.268 10.268 8 18 8Z"
+                fill="#36a9e1"
+              />
+              <circle cx="22" cy="27" r="2" fill="#FFFFFF" />
+              <circle cx="33" cy="27" r="2" fill="#FFFFFF" />
+              <circle cx="44" cy="27" r="2" fill="#FFFFFF" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Overlapping Rounded-Square Avatar -->
+        <div class="absolute left-1/2 -bottom-[36px] -translate-x-1/2 z-10">
+          <div class="relative w-[72px] h-[72px] rounded-[18px] bg-[#C5ECFD] border-[3px] border-white shadow-sm flex items-center justify-center">
+            <span class="text-[28px] font-bold text-[#0E3C6E]">M</span>
+            <button
+              type="button"
+              aria-label="Alterar foto"
+              onclick="showToast('Opção para alterar foto de perfil')"
+              class="pressable absolute -bottom-1.5 -right-2 w-[30px] h-[30px] rounded-full bg-[#0E3C6E] border-2 border-white flex items-center justify-center text-white cursor-pointer"
+            >
+              <svg class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Name & Email -->
+      <div class="pt-[46px] text-center px-4">
+        <h1 class="text-[19px] font-bold text-[#1E293B]">Mariana</h1>
+        <p class="text-[13px] text-[#64748B] mt-0.5">mariana.pserra@cs.fsg.edu.br</p>
+      </div>
+
+      <!-- Course & RGM Summary Card -->
+      <div class="m-4 bg-white rounded-[14px] p-4 flex items-center justify-between border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.03)]">
+        <span class="text-[15px] font-medium text-[#1E293B]">Biomedicina</span>
+        <span class="text-[13px] text-[#64748B]">RGM 51738294</span>
+      </div>
+
+      <!-- Section: SEU POLO -->
+      <div class="px-4">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-2.5">
+          SEU POLO
+        </h2>
+
+        <div class="bg-white rounded-[16px] border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden mb-6">
+          <div class="px-5 pt-4 pb-3.5">
+            <h3 class="text-[16px] font-bold text-[#1E293B]">
+              Polo Caxias do Sul_são Pelegrino
+            </h3>
+          </div>
+
+          <div class="h-[1px] bg-[#F1F5F9] mx-5"></div>
+
+          <a href="mailto:polocaxias@fsg.edu.br" class="pressable flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
+            <span class="text-[#5B9BD5] shrink-0">
+              <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <div>
+              <p class="text-[12px] font-medium text-[#5B9BD5]">Enviar email</p>
+              <p class="text-[15px] text-[#1E293B]">polocaxias@fsg.edu.br</p>
+            </div>
+          </a>
+
+          <div class="h-[1px] bg-[#F1F5F9] mx-5"></div>
+
+          <a href="tel:1130031189" class="pressable flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
+            <span class="text-[#5B9BD5] shrink-0">
+              <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </span>
+            <div>
+              <p class="text-[12px] font-medium text-[#5B9BD5]">Telefonar para</p>
+              <p class="text-[15px] text-[#1E293B]">(11) 3003-1189</p>
+            </div>
+          </a>
+
+          <div class="h-[1px] bg-[#F1F5F9] mx-5"></div>
+
+          <a href="tel:11997419816" class="pressable flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50">
+            <span class="text-[#5B9BD5] shrink-0">
+              <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" />
+              </svg>
+            </span>
+            <div>
+              <p class="text-[12px] font-medium text-[#5B9BD5]">Telefonar para</p>
+              <p class="text-[15px] text-[#1E293B]">(11) 99741-9816</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Section: SUA CONTA -->
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#475569] mb-2.5">
+          SUA CONTA
+        </h2>
+      </div>
+
+      <!-- Account List Items -->
+      <div class="bg-white border-y border-slate-100 divide-y divide-slate-100">
+        <!-- 1. Carteirinha virtual (Opens Screen 5) -->
+        <button
+          type="button"
+          onclick="openCarteirinha()"
+          class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer"
+        >
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <circle cx="8" cy="11" r="2" />
+              <path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" />
+              <line x1="14" y1="10" x2="19" y2="10" />
+              <line x1="14" y1="14" x2="18" y2="14" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Carteirinha virtual</span>
+        </button>
+
+        <!-- 2. Informações pessoais -->
+        <button type="button" onclick="showToast('Informações pessoais de Mariana Pires Serra')" class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer">
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M3 19c0-3 2.5-5 6-5" />
+              <rect x="14" y="13" width="7" height="6" rx="1.2" />
+              <path d="M15.5 13v-1.5a2 2 0 1 1 4 0V13" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Informações pessoais</span>
+        </button>
+
+        <!-- 3. Meus documentos -->
+        <button type="button" onclick="showToast('Abrindo Meus documentos...')" class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer">
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Meus documentos</span>
+        </button>
+
+        <!-- 4. Emitir documentos -->
+        <button type="button" onclick="showToast('Abrindo Emitir documentos...')" class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer">
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="12" x2="12" y2="17" />
+              <polyline points="9.5 14.5 12 17 14.5 14.5" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Emitir documentos</span>
+        </button>
+
+        <!-- 5. Ajuda -->
+        <button type="button" onclick="showToast('Central de Ajuda FSG')" class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer">
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2.2-2.5 4" />
+              <circle cx="12" cy="17.2" r="0.6" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Ajuda</span>
+        </button>
+      </div>
+
+      <!-- Separated Logout Item -->
+      <div class="mt-3 mb-6 bg-white border-y border-slate-100">
+        <button type="button" onclick="showToast('Sessão mantida para Mariana Pires Serra')" class="pressable w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-slate-50 cursor-pointer">
+          <span class="text-[#64748B] shrink-0">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </span>
+          <span class="text-[15.5px] text-[#1E293B]">Sair do app</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         FIXED BOTTOM NAVIGATION BAR (4 TABS)
+         ===================================================== -->
+    <nav id="bottomNav" class="bottom-nav flex items-center justify-around px-2" aria-label="Navegação principal">
+      <button type="button" id="nav-inicio" onclick="switchTab('inicio')" class="nav-btn active flex flex-col items-center gap-1 min-w-[68px] cursor-pointer">
+        <div class="nav-pill">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 10.5 9-7.5 9 7.5" />
+            <path d="M5 9.5V20h5v-5.5h4V20h5V9.5" />
+          </svg>
+        </div>
+        <span class="nav-label text-[11px]">Início</span>
+      </button>
+
+      <button type="button" id="nav-curso" onclick="switchTab('curso')" class="nav-btn flex flex-col items-center gap-1 min-w-[68px] cursor-pointer">
+        <div class="nav-pill">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m2 10 10-5 10 5-10 5-10-5Z" />
+            <path d="M6 12v5c3 2.5 9 2.5 12 0v-5" />
+            <path d="M22 10v6" />
+          </svg>
+        </div>
+        <span class="nav-label text-[11px]">Meu Curso</span>
+      </button>
+
+      <button type="button" id="nav-financeiro" onclick="switchTab('financeiro')" class="nav-btn flex flex-col items-center gap-1 min-w-[68px] cursor-pointer">
+        <div class="nav-pill">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="3" x2="12" y2="21" />
+            <path d="M16.5 7.5c0-1.9-2-3.2-4.5-3.2S7.5 5.6 7.5 7.5c0 2 1.8 2.8 4.5 3.4 2.7.6 4.5 1.4 4.5 3.5 0 2-2 3.3-4.5 3.3s-4.5-1.3-4.5-3.2" />
+          </svg>
+        </div>
+        <span class="nav-label text-[11px]">Financeiro</span>
+      </button>
+
+      <button type="button" id="nav-perfil" onclick="switchTab('perfil')" class="nav-btn flex flex-col items-center gap-1 min-w-[68px] cursor-pointer">
+        <div class="nav-pill">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.8" />
+            <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" />
+          </svg>
+        </div>
+        <span class="nav-label text-[11px]">Perfil</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================
+         SCREEN 5: CARTEIRINHA VIRTUAL (SLIDE-IN OVERLAY)
+         ===================================================== -->
+    <section id="screenCarteirinha" class="overlay-screen" aria-label="Carteirinha Virtual" style="background-color:#FFFFFF;">
+      <!-- Top Header -->
+      <header class="pt-safe bg-[#F8FAFC] border-b border-slate-100/80 shrink-0">
+        <div class="h-[58px] flex items-center justify-center relative px-4">
+          <button
+            type="button"
+            onclick="closeCarteirinha()"
+            aria-label="Voltar"
+            class="pressable absolute left-3 p-2 rounded-full text-[#1D548D] hover:bg-blue-50 cursor-pointer"
+          >
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 class="text-[14.5px] font-normal uppercase tracking-[0.8px] text-[#5A616A]">
+            CARTEIRINHA VIRTUAL
+          </h1>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="flex-1 flex flex-col items-center justify-center px-0 py-8 bg-white">
+        <!-- Brief 450ms Skeleton Card Loader -->
+        <div id="cardSkeleton" class="w-[88%] max-w-[355px] hidden flex flex-col items-center">
+          <div class="mini-spinner mb-4"></div>
+          <div class="skeleton w-full h-[435px] rounded-[24px] p-6 flex flex-col items-center justify-center gap-5">
+            <div class="w-[82px] h-[82px] rounded-[16px] bg-white/55"></div>
+            <div class="w-3/4 h-5 rounded-full bg-white/55"></div>
+            <div class="w-1/2 h-4 rounded-full bg-white/40"></div>
+          </div>
+        </div>
+
+        <!-- Actual Virtual ID Card -->
+        <div id="cardActual" class="w-[88%] max-w-[355px]">
+          <div class="w-full relative overflow-hidden rounded-[24px] bg-[#EBF5FF] pt-3 pb-7 px-5 shadow-[0_2px_10px_rgba(14,60,110,0.05)]">
+            <!-- Subtle Layered Organic Curved Wave Shapes (#DCEEFF) -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 355 445" preserveAspectRatio="none">
+              <!-- Top-right / right organic sweep -->
+              <path d="M 245 0 C 315 65 345 185 312 310 C 292 378 260 418 228 445 L 355 445 L 355 0 Z" fill="#DCEEFF" fill-opacity="0.82" />
+              <!-- Left soft curve -->
+              <path d="M 0 0 L 68 0 C 42 85 45 190 78 295 C 94 355 112 405 135 445 L 0 445 Z" fill="#DCEEFF" fill-opacity="0.52" />
+              <!-- Bottom-left accent wave -->
+              <path d="M 0 375 C 42 398 78 422 108 445 L 0 445 Z" fill="#DCEEFF" fill-opacity="0.88" />
+            </svg>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <!-- Top Center Lanyard Cutout Pill -->
+              <div class="w-[44px] h-[4.5px] rounded-[4px] bg-white mb-4"></div>
+
+              <!-- Top-Left FSG Calligraphic Star + Text -->
+              <div class="w-full flex items-start justify-start pl-1 mb-6">
+                <div class="flex items-center gap-2">
+                  <svg class="w-[46px] h-[46px] shrink-0" fill="url(#fsgStarGrad)" aria-hidden="true">
+                    <use href="#fsg-star" />
+                  </svg>
+                  <div class="flex flex-col leading-none">
+                    <span class="text-[23px] font-bold text-[#0B3B75] tracking-tight leading-none">FSG</span>
+                    <span class="text-[11px] font-normal text-[#0B3B75] mt-[2px] leading-[1.15]">Centro</span>
+                    <span class="text-[11px] font-normal text-[#0B3B75] leading-[1.15]">Universitário</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Centered Avatar Square -->
+              <div class="w-[82px] h-[82px] rounded-[16px] bg-[#D7E9FD] flex items-center justify-center">
+                <span class="text-[26px] font-bold text-[#0D5687]">M</span>
+              </div>
+
+              <!-- Student Name -->
+              <h2 class="text-[18px] font-bold text-[#1A202C] text-center leading-snug mt-[16px]">
+                Mariana Pires Serra
+              </h2>
+
+              <!-- Course -->
+              <p class="text-[16.5px] font-normal text-[#1A202C] text-center mt-[6px]">
+                Biomedicina
+              </p>
+
+              <!-- CPF -->
+              <p class="text-[16px] font-bold text-[#5A9CE6] text-center tracking-[0.3px] mt-[6px]">
+                049.917.190-03
+              </p>
+
+              <!-- RGM & VAL Row -->
+              <div class="w-full flex items-center justify-between px-[18px] mt-[22px] text-[15.5px] text-[#1A202C]">
+                <span>RGM <strong class="font-medium text-[#1A202C]">05173829-4</strong></span>
+                <span>VAL: <strong class="font-medium text-[#1A202C]">12/2030</strong></span>
+              </div>
+
+              <!-- Thin White Horizontal Divider Line -->
+              <div class="w-[calc(100%-32px)] h-[1px] my-[18px]" style="background-color: rgba(255, 255, 255, 0.85);"></div>
+
+              <!-- Bottom Card Label -->
+              <p class="text-[14.5px] font-normal text-[#2C3137] uppercase tracking-[0.5px] text-center">
+                FSG - GRADUAÇÃO EAD
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button
+            type="button"
+            onclick="showToast('Solicitação de carteirinha física enviada para Mariana Pires Serra!')"
+            class="pressable w-full mt-[18px] bg-[#0F447A] text-white font-semibold text-[16px] h-[52px] rounded-[10px] shadow-sm cursor-pointer"
+          >
+            Solicitar carteirinha física
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Non-Blocking Native-Style Toast -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-[92px] left-1/2 -translate-x-1/2 max-w-[360px] w-[86%] bg-[#0E3C6E] text-white text-[13.5px] font-medium px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-250 text-center z-[60]"
+    ></div>
+  </div>
+
+  <script>
+    let cursoLoadedOnce = false;
+    let toastTimer = null;
+
+    /**
+     * Dismisses the launch splash intro smoothly after ~1.4 seconds.
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const splash = document.getElementById('splashIntro');
+      if (splash) {
+        setTimeout(() => {
+          splash.classList.add('fade-out');
+        }, 1400);
+      }
+    });
+
+    /**
+     * Switches between the 4 main tabs (inicio, curso, financeiro, perfil).
+     */
+    function switchTab(tabName) {
+      const tabs = ['inicio', 'curso', 'financeiro', 'perfil'];
+      tabs.forEach((name) => {
+        const panel = document.getElementById('tab-' + name);
+        const btn = document.getElementById('nav-' + name);
+        if (panel) panel.classList.toggle('active', name === tabName);
+        if (btn) btn.classList.toggle('active', name === tabName);
+      });
+
+      // Authentic staggered skeleton reveal the first time Meu Curso is opened
+      if (tabName === 'curso' && !cursoLoadedOnce) {
+        cursoLoadedOnce = true;
+        const bentoSkel = document.getElementById('cursoBentoSkeleton');
+        const bentoAct = document.getElementById('cursoBentoActual');
+        const lowerSkel = document.getElementById('cursoLowerSkeleton');
+        const lowerAct = document.getElementById('cursoLowerActual');
+
+        if (bentoSkel && bentoAct && lowerSkel && lowerAct) {
+          bentoAct.classList.add('hidden');
+          lowerAct.classList.add('hidden');
+          bentoSkel.classList.remove('hidden');
+          lowerSkel.classList.remove('hidden');
+
+          // Stage 1: Reveal Atividades complementares & Temas transversais
+          setTimeout(() => {
+            lowerSkel.classList.add('hidden');
+            lowerAct.classList.remove('hidden');
+          }, 320);
+
+          // Stage 2: Reveal Bento Grid (Disciplinas, Notas, Faltas)
+          setTimeout(() => {
+            bentoSkel.classList.add('hidden');
+            bentoAct.classList.remove('hidden');
+          }, 620);
+        }
+      }
+    }
+
+    /**
+     * Live-filters the 10 Central de Ajuda cards on the Início tab.
+     */
+    function filterHelpGrid(query) {
+      const normalized = query.trim().toLowerCase();
+      const cards = document.querySelectorAll('#helpGrid .help-card');
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const label = card.getAttribute('data-label') || '';
+        const matches = !normalized || label.includes(normalized);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visibleCount++;
+      });
+
+      const emptyState = document.getElementById('helpEmptyState');
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    /**
+     * Slides in the full-screen Carteirinha Virtual overlay with a 450ms skeleton loader.
+     */
+    function openCarteirinha() {
+      const screen = document.getElementById('screenCarteirinha');
+      const skeleton = document.getElementById('cardSkeleton');
+      const actual = document.getElementById('cardActual');
+
+      if (!screen) return;
+
+      if (skeleton && actual) {
+        actual.classList.add('hidden');
+        skeleton.classList.remove('hidden');
+      }
+
+      screen.classList.add('open');
+
+      setTimeout(() => {
+        if (skeleton && actual) {
+          skeleton.classList.add('hidden');
+          actual.classList.remove('hidden');
+        }
+      }, 450);
+    }
+
+    /**
+     * Slides out the Carteirinha Virtual overlay back to Perfil.
+     */
+    function closeCarteirinha() {
+      const screen = document.getElementById('screenCarteirinha');
+      if (screen) screen.classList.remove('open');
+    }
+
+    /**
+     * Displays a clean, non-blocking toast notification.
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
